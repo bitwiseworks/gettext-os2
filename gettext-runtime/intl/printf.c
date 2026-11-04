@@ -51,6 +51,28 @@ char *alloca ();
 #include <stdlib.h>
 #include <string.h>
 
+/* Users don't expect libintl_fprintf to be less POSIX compliant
+   than the fprintf implementation provided by gnulib or - on mingw -
+   the one provided by mingw libs when __USE_MINGW_ANSI_STDIO is in
+   effect.
+   This definition is necessary, so that libgnuintl.h can declare
+   the *printf functions with _INTL_ATTRIBUTE_FORMAT_PRINTF_STANDARD.  */
+#ifndef __OS2__
+# define USE_REPLACEMENT_CODE_ALWAYS 1
+#else
+/* Let LIBCn handle %m in formats without positional arguments.  */
+# define USE_REPLACEMENT_CODE_ALWAYS 0
+#endif
+
+#if !USE_REPLACEMENT_CODE_ALWAYS
+/* Keep libintl.h from redirecting the libc fallback calls back here.  */
+# define _INTL_NO_DEFINE_MACRO_VFPRINTF
+# define _INTL_NO_DEFINE_MACRO_VSPRINTF
+# define _INTL_NO_DEFINE_MACRO_VSNPRINTF
+# define _INTL_NO_DEFINE_MACRO_VFWPRINTF
+# define _INTL_NO_DEFINE_MACRO_VSWPRINTF
+#endif
+
 /* Specifications of the libintl_*printf functions.  */
 #include "libgnuintl.h"
 
@@ -118,14 +140,6 @@ char *alloca ();
 #include "vasnprintf.h"
 
 #endif
-
-/* Users don't expect libintl_fprintf to be less POSIX compliant
-   than the fprintf implementation provided by gnulib or - on mingw -
-   the one provided by mingw libs when __USE_MINGW_ANSI_STDIO is in
-   effect.
-   This definition is necessary, so that libgnuintl.h can declare
-   the *printf functions with _INTL_ATTRIBUTE_FORMAT_PRINTF_STANDARD.  */
-#define USE_REPLACEMENT_CODE_ALWAYS 1
 
 SHLIB_EXPORTED
 int
